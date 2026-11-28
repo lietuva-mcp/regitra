@@ -1,0 +1,51 @@
+{
+ "count()": {
+  "_data": [
+   {
+    "count()": 9483802
+   }
+  ]
+ },
+ "dok_rusis=\"Pirkimo-pardavimo sutartis\"&isd_data>=\"2026-10-01\"&isd_data<\"2026-11-01\"&count()": {
+  "_data": [
+   {
+    "count()": 92877
+   }
+  ]
+ },
+ "dok_rusis=\"Pirkimo-pardavimo sutartis\"&isd_data>=\"2026-10-01\"&isd_data<\"2026-11-01\"&mokejimo_budas=\"Bankiniu pavedimu\"&count()": {
+  "_data": [
+   {
+    "count()": 38917
+   }
+  ]
+ },
+ "dok_rusis=\"Pirkimo-pardavimo sutartis\"&isd_data>=\"2026-10-01\"&isd_data<\"2026-11-01\"&mokejimo_budas=\"Grynaisiais pinigais\"&count()": {
+  "_data": [
+   {
+    "count()": 49644
+   }
+  ]
+ },
+ "dok_rusis=\"Pirkimo-pardavimo sutartis\"&isd_data>=\"2026-10-01\"&isd_data<\"2026-11-01\"&mokejimo_budas=\"Grynaisiais pinigais ir bankiniu pavedimu\"&count()": {
+  "_data": [
+   {
+    "count()": 4316
+   }
+  ]
+ },
+ "dok_rusis=\"Pirkimo-pardavimo sutartis\"&isd_data>=\"2026-10-01\"&isd_data<\"2026-11-01\"&mokejimo_budas=\"Nenurodyta\"&count()": {
+  "_data": [
+   {
+    "count()": 0
+   }
+  ]
+ },
+ "dok_rusis=\"Pirkimo-pardavimo sutartis\"&isd_data>=\"2026-10-01\"&isd_data<\"2026-11-01\"&salis=\"VOKIETIJA\"&valiuta=\"Euras\"&suma>=10000&suma<=20000&count()": {
+  "_data": [
+   {
+    "count()": 601
+   }
+  ]
+ }
+}

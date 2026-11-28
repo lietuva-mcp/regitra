@@ -1,0 +1,65 @@
+{
+  "name": "@lietuva-mcp/regitra",
+  "version": "0.1.0",
+  "description": "Statistics on Lithuania's registered vehicles and vehicle transactions for Claude and any MCP client: counts by make and model, and transaction documents by type, date, country, currency, payment method and amount, from Regitra's open data. Aggregates only. Zero dependencies.",
+  "type": "module",
+  "imports": {
+    "#*": "./src/*.ts"
+  },
+  "license": "MIT",
+  "bin": {
+    "regitra-mcp": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@11.6.0",
+  "scripts": {
+    "dev": "node src/main.ts",
+    "build": "tsc --noEmit && tsup",
+    "prepublishOnly": "npm run lint && npm test && npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "format": "biome check --write",
+    "lint": "biome check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^24.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lietuva-mcp/regitra.git"
+  },
+  "homepage": "https://github.com/lietuva-mcp/regitra",
+  "bugs": {
+    "url": "https://github.com/lietuva-mcp/regitra/issues"
+  },
+  "keywords": [
+    "lithuania",
+    "regitra",
+    "vehicles",
+    "vehicle-register",
+    "open-data",
+    "mcp",
+    "model-context-protocol",
+    "claude"
+  ],
+  "lietuva": {
+    "domain": "regitra.lt",
+    "title": "Regitra",
+    "kind": "Kelių transporto priemonių registras",
+    "summary": "Count registered vehicles by make and model, and vehicle transaction documents by kind, date and payment.",
+    "description": "Regitra's open data, counted by the API itself: registered vehicles by make and model, and vehicle transaction documents by kind, day of issue, country, currency, payment method and amount. Counts only, never a vehicle or a person.",
+    "tags": [
+      "open data",
+      "vehicles"
+    ],
+    "dataLicence": "AB „Regitra“ open data, CC BY 4.0"
+  }
+}

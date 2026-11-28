@@ -1,0 +1,44 @@
+{
+ "count()": {
+  "_data": [
+   {
+    "count()": 2309907
+   }
+  ]
+ },
+ "marke.contains(\"TOYOTA\")&modelis.contains(\"RAV4\")&count()": {
+  "_data": [
+   {
+    "count()": 24590
+   }
+  ]
+ },
+ "marke=\"TOYOTA\"&modelis=\"RAV4\"&count()": {
+  "_data": [
+   {
+    "count()": 9160
+   }
+  ]
+ },
+ "marke.contains(\"TOYOTA\")&count()": {
+  "_data": [
+   {
+    "count()": 178321
+   }
+  ]
+ },
+ "modelis.contains(\"OCTAVIA\")&count()": {
+  "_data": [
+   {
+    "count()": 30359
+   }
+  ]
+ },
+ "marke=\"NOSUCHMAKE\"&count()": {
+  "_data": [
+   {
+    "count()": 0
+   }
+  ]
+ }
+}
