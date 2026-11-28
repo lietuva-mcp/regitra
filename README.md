@@ -59,7 +59,8 @@ Any other MCP client: run `npx -y @lietuva-mcp/regitra` as a stdio server.
   row, and so no identifier, ever reaches this server. A count is one request; a breakdown by payment method is five,
   one after another.
 - **It is paced.** At most one request every 250 ms, the first at once. A call whose turn is more than five seconds
-  off is refused, not queued.
+  off is refused, not queued. get.data.gov.lt's robots.txt allows every path and asks crawlers for 5 seconds
+  between requests; this server crawls nothing, and asks only for the counts a question needs.
 - **It takes no for an answer.** The API fails a request with 500, 502 or 504 now and then by itself, so that one
   request is sent once more, in its turn, and no more. A refusal (403, 429, 503, a bot check, anything else) is
   reported and never retried. A redirect is followed only on get.data.gov.lt itself, at most 3 times.
@@ -82,6 +83,8 @@ dataset's data.gov.lt page and on the EU's data portal, which lists the same lic
 ([2749](https://data.europa.eu/data/datasets/https-data-gov-lt-datasets-2749-~~1),
 [2812](https://data.europa.eu/data/datasets/https-data-gov-lt-datasets-2812-~~1)). Pass the `source` on with what you
 use.
+
+data.gov.lt links no terms of use of its own beyond each dataset's licence.
 
 Regitra's third dataset on the API, valid driving licences (`datasets/gov/regitra/ktpvr`), is pseudonymised data
 about people; this server does not read it at all.
