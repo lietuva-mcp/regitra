@@ -19,7 +19,9 @@ Zero dependencies: Node's own `fetch`, and nothing else.
 | `regitra_vehicle_count` | How many vehicles the register holds with a plate, of a make, a model or both, the name matched anywhere in Regitra's (by default) or exactly. |
 | `regitra_transaction_count` | How many transaction documents (sale contracts, invoices, gifts, inheritances and the rest) were issued, by kind, days of issue, country, currency, payment method and amount; with `by: "payment_method"`, the count for each payment method too. |
 
-Every answer carries its `source`, the dataset and its licence. Values are in Lithuanian, as Regitra writes them.
+The answer is Markdown: a heading naming what was counted, the count and each filter given as `**Label:** value`
+lines, the breakdown by payment method as a table, and the source, the dataset and its licence, on the last line.
+Values are in Lithuanian, as Regitra writes them.
 
 What it does not do, because the API cannot without reading a whole table: add amounts up (it has no `sum`), list
 the models of a make or group by any field (it has no grouping or `distinct`), or tie a transaction to the vehicle's
@@ -81,8 +83,8 @@ Hosting it for other people? Set `LIETUVA_MCP_OPERATOR` to your name, such as `e
 Both are AB „Regitra“'s data, published by Valstybės duomenų agentūra. The licences were read on 2026-11-28 on each
 dataset's data.gov.lt page and on the EU's data portal, which lists the same licence for each
 ([2749](https://data.europa.eu/data/datasets/https-data-gov-lt-datasets-2749-~~1),
-[2812](https://data.europa.eu/data/datasets/https-data-gov-lt-datasets-2812-~~1)). Pass the `source` on with what you
-use.
+[2812](https://data.europa.eu/data/datasets/https-data-gov-lt-datasets-2812-~~1)). Pass each answer's source line
+on with what you use.
 
 data.gov.lt links no terms of use of its own beyond each dataset's licence.
 

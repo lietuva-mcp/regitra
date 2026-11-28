@@ -2,8 +2,8 @@ import { ArgumentError } from '#errors/argument-error'
 import type { Tool } from '#mcp/server'
 import { type Args, MAX_NAME, nameFrom } from '#regitra/args'
 import { contains, equals } from '#regitra/filter'
-import { VEHICLES_SOURCE } from '#regitra/sources'
 import { MODELS, type Spinta } from '#regitra/spinta'
+import { vehicleCountMarkdown } from '#regitra/vehicles-markdown'
 
 /** How a make or model is compared with the names Regitra writes. */
 const MATCHES = ['contains', 'exact'] as const
@@ -12,7 +12,8 @@ type Match = (typeof MATCHES)[number]
 
 type VehicleCount = { make: string | null; model: string | null; match: Match }
 
-export function vehicleCountTool(api: Spinta): Tool {
+/** The tool counting vehicles with api; clock tells the day each answer says it was read on. */
+export function vehicleCountTool(api: Spinta, clock: () => Date): Tool {
   return {
     name: 'regitra_vehicle_count',
     description:
@@ -23,7 +24,9 @@ export function vehicleCountTool(api: Spinta): Tool {
       '"RAV4 HYBRID"; Škoda is "SKODA"), so by default a make or model is counted wherever it appears in the ' +
       'name; match "exact" counts only names written just so. A name Regitra never writes is a count of 0. ' +
       'Answers the count only: the dataset has no year, fuel, colour, owner or place, and the API cannot list ' +
-      'the models of a make or group by model, so ask for each model by name. Never names a vehicle or its plate.',
+      'the models of a make or group by model, so ask for each model by name. Never names a vehicle or its plate. ' +
+      'The answer is Markdown: a heading naming what was counted, the count and the make, model and match as ' +
+      '**Label:** value lines (— for one left out), and the source on the last line.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -64,8 +67,7 @@ export function vehicleCountTool(api: Spinta): Tool {
         ...(asked.model === null ? [] : [compare('modelis', asked.model)]),
       ]
       const count = await api.count(MODELS.vehicles, conditions, signal)
-      const answer = { count, ...asked, source: VEHICLES_SOURCE }
-      return [{ type: 'text', text: JSON.stringify(answer) }]
+      return [{ type: 'text', text: vehicleCountMarkdown({ count, ...asked }, clock()) }]
     },
   }
 }

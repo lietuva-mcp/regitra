@@ -19,7 +19,7 @@ const INSTRUCTIONS =
 export function serverFor(config: Config): McpServer {
   const api = new Spinta(config.origin, new Reader(config.userAgent, config.pace))
   return new McpServer({ name: 'regitra', version: VERSION, instructions: INSTRUCTIONS }, [
-    vehicleCountTool(api),
-    transactionCountTool(api),
+    vehicleCountTool(api, config.clock),
+    transactionCountTool(api, config.clock),
   ])
 }

@@ -2,15 +2,13 @@ import { ShiftedError } from '#errors/shifted-error'
 import type { Tool } from '#mcp/server'
 import { MAX_AMOUNT, MAX_NAME } from '#regitra/args'
 import { equals } from '#regitra/filter'
-import { TRANSACTIONS_SOURCE } from '#regitra/sources'
 import { MODELS, type Spinta } from '#regitra/spinta'
-import { conditionsOf, filtersFrom, givenOf } from '#regitra/transaction-filters'
+import { conditionsOf, filtersFrom } from '#regitra/transaction-filters'
+import { type Part, transactionCountMarkdown } from '#regitra/transactions-markdown'
 import { CURRENCIES, DOCUMENT_TYPES, PAYMENT_METHODS } from '#regitra/values'
 
-/** One payment method's share of a count; null for documents with no method or one this server does not know. */
-type Part = { payment_method: string | null; count: number }
-
-export function transactionCountTool(api: Spinta): Tool {
+/** The tool counting transaction documents with api; clock tells the day each answer says it was read on. */
+export function transactionCountTool(api: Spinta, clock: () => Date): Tool {
   return {
     name: 'regitra_transaction_count',
     description:
@@ -18,12 +16,14 @@ export function transactionCountTool(api: Spinta): Tool {
       'invoices, gifts, inheritances and the other kinds listed under document_type; one per document, kept since ' +
       '2021-05-01 and updated daily), counted by the open-data API itself, with any of these filters: the kind of ' +
       'document, the days it was issued (both counted in), the country of the transaction, its currency, how it ' +
-      'was paid, and its amount. With by "payment_method", also by_payment_method: the count for each method in ' +
-      "Regitra's words, and a last entry with payment_method null for documents with none or one this server " +
-      'does not know, only when there are any; that is five requests, and can take a minute when the API is ' +
-      'slow. The API counts but cannot add amounts up (it has no sum), so no tool totals what documents are ' +
-      'worth; amount_min and amount_max count the documents within an amount instead. The data has no make, ' +
-      'model or year of the vehicle, and never names a document, a vehicle or a person.',
+      'was paid, and its amount. With by "payment_method", also a table of the count for each method in ' +
+      "Regitra's words, and a last row with the method — for documents with none or one this server does not " +
+      'know, only when there are any; that is five requests, and can take a minute when the API is slow. The ' +
+      'API counts but cannot add amounts up (it has no sum), so no tool totals what documents are worth; ' +
+      'amount_min and amount_max count the documents within an amount instead. The data has no make, model or ' +
+      'year of the vehicle, and never names a document, a vehicle or a person. The answer is Markdown: a ' +
+      'heading, the count and each filter given as **Label:** value lines, the table where it was asked, and ' +
+      'the source on the last line.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -95,11 +95,9 @@ export function transactionCountTool(api: Spinta): Tool {
       const { filters: asked, byPaymentMethod } = filtersFrom(args)
       const conditions = conditionsOf(asked)
       const count = await api.count(MODELS.transactions, conditions, signal)
-      const filters = givenOf(asked)
-      const answer = byPaymentMethod
-        ? { count, filters, by_payment_method: await partsOf(api, { conditions, count }, signal) }
-        : { count, filters }
-      return [{ type: 'text', text: JSON.stringify({ ...answer, source: TRANSACTIONS_SOURCE }) }]
+      const parts = byPaymentMethod ? await partsOf(api, { conditions, count }, signal) : null
+      const text = transactionCountMarkdown({ count, filters: asked, parts }, clock())
+      return [{ type: 'text', text }]
     },
   }
 }

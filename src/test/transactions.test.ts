@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { TRANSACTIONS_SOURCE } from '#regitra/sources'
-import { closeWorlds, quick } from '#test/world'
+import { assertNotJson, labelsIn } from '#test/markdown'
+import { closeWorlds, quick, READ_ON } from '#test/world'
 
 afterEach(closeWorlds)
 
@@ -17,11 +17,56 @@ const OCTOBER = {
 const OCTOBER_FILTER =
   'dok_rusis="Pirkimo-pardavimo sutartis"&isd_data>="2026-10-01"&isd_data<"2026-11-01"'
 
+const SOURCE = `_Source: AB „Regitra“, Transporto priemonių sandorių duomenys (open data published by Valstybės duomenų agentūra, data.gov.lt/datasets/2812), CC BY 4.0, read ${READ_ON}._`
+
+/** October's sale contracts, by how each was paid. */
+const OCTOBER_BY_METHOD = `## Transaction documents by payment method
+
+**Count:** 92877
+**Document type:** Pirkimo-pardavimo sutartis
+**Issued from:** 2026-10-01
+**Issued to:** 2026-10-31
+
+| Payment method | Count |
+| --- | --- |
+| Bankiniu pavedimu | 38917 |
+| Grynaisiais pinigais | 49644 |
+| Grynaisiais pinigais ir bankiniu pavedimu | 4316 |
+| Nenurodyta | 0 |
+
+${SOURCE}`
+
+/** The count an answer gives and the filters it says it counted by, each by its label. */
+function counted(text: string): Record<string, string> {
+  return Object.fromEntries(labelsIn(text, null))
+}
+
+/** The breakdown's rows, each as its cells. */
+function rowsOf(text: string): string[][] {
+  return text
+    .split('\n')
+    .filter(
+      (line) =>
+        line.startsWith('| ') && !line.startsWith('| Payment method') && !line.startsWith('| ---'),
+    )
+    .map((line) => line.slice(2, -2).split(' | '))
+}
+
 test('documents are counted by type and issue date, both days counted in', async () => {
   const { client, api } = await quick()
   const answer = await client.call(TOOL, OCTOBER)
   assert.equal(answer.isError, false, answer.text)
-  assert.deepEqual(answer.json, { count: 92877, filters: OCTOBER, source: TRANSACTIONS_SOURCE })
+  assert.equal(
+    answer.text,
+    `## Transaction documents
+
+**Count:** 92877
+**Document type:** Pirkimo-pardavimo sutartis
+**Issued from:** 2026-10-01
+**Issued to:** 2026-10-31
+
+${SOURCE}`,
+  )
   assert.deepEqual(api.seen, [`${MODEL}?${OCTOBER_FILTER}&count()`])
 })
 
@@ -29,17 +74,7 @@ test('by payment method answers the total and each method Regitra writes, in its
   const { client, api } = await quick()
   const answer = await client.call(TOOL, { ...OCTOBER, by: 'payment_method' })
   assert.equal(answer.isError, false, answer.text)
-  assert.deepEqual(answer.json, {
-    count: 92877,
-    filters: OCTOBER,
-    by_payment_method: [
-      { payment_method: 'Bankiniu pavedimu', count: 38917 },
-      { payment_method: 'Grynaisiais pinigais', count: 49644 },
-      { payment_method: 'Grynaisiais pinigais ir bankiniu pavedimu', count: 4316 },
-      { payment_method: 'Nenurodyta', count: 0 },
-    ],
-    source: TRANSACTIONS_SOURCE,
-  })
+  assert.equal(answer.text, OCTOBER_BY_METHOD)
   assert.deepEqual(api.seen, [
     `${MODEL}?${OCTOBER_FILTER}&count()`,
     `${MODEL}?${OCTOBER_FILTER}&mokejimo_budas="Bankiniu pavedimu"&count()`,
@@ -54,8 +89,8 @@ test('documents with no payment method, or one unknown here, are the rest of the
   api.counts.set(`${OCTOBER_FILTER}&count()`, 92900)
   const answer = await client.call(TOOL, { ...OCTOBER, by: 'payment_method' })
   assert.equal(answer.isError, false, answer.text)
-  const parts = answer.json.by_payment_method as { payment_method: string | null; count: number }[]
-  assert.deepEqual(parts.at(-1), { payment_method: null, count: 23 })
+  const parts = rowsOf(answer.text)
+  assert.deepEqual(parts.at(-1), ['—', '23'])
   assert.equal(parts.length, 5)
 })
 
@@ -77,13 +112,15 @@ test('country, currency and amount narrow the count, the amount bounds counted i
     amount_max: 20000,
   })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.count, 601)
-  assert.deepEqual(answer.json.filters, {
-    ...OCTOBER,
-    country: 'VOKIETIJA',
-    currency: 'Euras',
-    amount_min: 10000,
-    amount_max: 20000,
+  assert.deepEqual(counted(answer.text), {
+    Count: '601',
+    'Document type': 'Pirkimo-pardavimo sutartis',
+    'Issued from': '2026-10-01',
+    'Issued to': '2026-10-31',
+    Country: 'VOKIETIJA',
+    Currency: 'Euras',
+    'Amount at least': '10000',
+    'Amount at most': '20000',
   })
   assert.deepEqual(api.seen, [
     `${MODEL}?${OCTOBER_FILTER}&salis="VOKIETIJA"&valiuta="Euras"&suma>=10000&suma<=20000&count()`,
@@ -98,9 +135,10 @@ test('a closed set takes its values in any case, answered as Regitra writes them
     payment_method: 'grynaisiais pinigais',
   })
   assert.equal(answer.isError, false, answer.text)
-  assert.deepEqual(answer.json.filters, {
-    document_type: 'Pirkimo-pardavimo sutartis',
-    payment_method: 'Grynaisiais pinigais',
+  assert.deepEqual(counted(answer.text), {
+    Count: '4',
+    'Document type': 'Pirkimo-pardavimo sutartis',
+    'Payment method': 'Grynaisiais pinigais',
   })
   assert.deepEqual(api.seen, [
     `${MODEL}?dok_rusis="Pirkimo-pardavimo sutartis"&mokejimo_budas="Grynaisiais pinigais"&count()`,
@@ -116,7 +154,7 @@ test('a value Regitra writes with no-break spaces is found written with plain on
   assert.equal(answer.isError, false, answer.text)
   const written =
     'Transporto priemonės\u00a0registravimo dokumentas (savo turto įvežimo\u00a0į LR atveju)'
-  assert.deepEqual(answer.json.filters, { document_type: written })
+  assert.deepEqual(counted(answer.text), { Count: '4', 'Document type': written })
   assert.deepEqual(api.seen, [`${MODEL}?dok_rusis="${written}"&count()`])
 })
 
@@ -128,7 +166,7 @@ test('one day alone is a range of that day; no filter counts every document', as
   api.answering = null
   const all = await client.call(TOOL, {})
   assert.equal(all.isError, false, all.text)
-  assert.deepEqual(all.json, { count: 9483802, filters: {}, source: TRANSACTIONS_SOURCE })
+  assert.equal(all.text, `## Transaction documents\n\n**Count:** 9483802\n\n${SOURCE}`)
   assert.deepEqual(api.seen, [
     `${MODEL}?isd_data<"2024-03-01"&count()`,
     `${MODEL}?isd_data>="2024-12-31"&count()`,
@@ -164,4 +202,11 @@ test('bad arguments are refused before the API is asked', async () => {
     assert.equal(answer.isError, true, `${JSON.stringify(args)} answered ${answer.text}`)
   }
   assert.equal(api.seen.length, 0)
+})
+
+test('no transaction count is JSON, a breakdown and a refusal included', async () => {
+  const { client } = await quick()
+  for (const args of [OCTOBER, { ...OCTOBER, by: 'payment_method' }, {}, { by: 'month' }]) {
+    assertNotJson((await client.call(TOOL, args)).text)
+  }
 })

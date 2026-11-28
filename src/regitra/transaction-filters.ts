@@ -78,8 +78,3 @@ export function conditionsOf(filters: Filters): string[] {
   ]
   return conditions.filter((c) => c !== null)
 }
-
-/** The filters the call gave, as the answer repeats them: what was counted, in Regitra's words. */
-export function givenOf(filters: Filters): Partial<Filters> {
-  return Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== null))
-}
