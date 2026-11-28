@@ -75,10 +75,10 @@ Hosting it for other people? Set `LIETUVA_MCP_OPERATOR` to your name, such as `e
 
 ## The data
 
-| Tool | Dataset | Licence |
+| Dataset | Tool | Licence |
 | --- | --- | --- |
-| `regitra_vehicle_count` | [Transporto priemonių valstybiniai numeriai pagal markę ir modelį](https://data.gov.lt/datasets/2749/) (`datasets/gov/regitra/ktpr`, model `ValstybinisNumeris`), updated daily | CC BY 4.0 |
-| `regitra_transaction_count` | [Transporto priemonių sandorių duomenys](https://data.gov.lt/datasets/2812/) (`datasets/gov/regitra/tpsais`, model `Sandoris`), updated daily | CC BY 4.0 |
+| [Transporto priemonių valstybiniai numeriai pagal markę ir modelį](https://data.gov.lt/datasets/2749/) (`datasets/gov/regitra/ktpr`, model `ValstybinisNumeris`), updated daily | `regitra_vehicle_count` | CC BY 4.0 |
+| [Transporto priemonių sandorių duomenys](https://data.gov.lt/datasets/2812/) (`datasets/gov/regitra/tpsais`, model `Sandoris`), updated daily | `regitra_transaction_count` | CC BY 4.0 |
 
 Both are AB „Regitra“'s data, published by Valstybės duomenų agentūra. The licences were read on 2026-11-28 on each
 dataset's data.gov.lt page and on the EU's data portal, which lists the same licence for each
