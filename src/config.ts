@@ -17,6 +17,8 @@ export type Config = {
   pace: number
   /** Who is asking, sent with every request rather than passing for a browser. */
   userAgent: string
+  /** The time now, whose day every answer says it was read on: the system's, or a test's fixed one. */
+  clock: () => Date
 }
 
 /**
@@ -24,7 +26,12 @@ export type Config = {
  * their name goes into the user agent, so an API seeing many people's requests from one address knows whose they are.
  */
 export function configFrom(env: Record<string, string | undefined>): Config {
-  return { origin: new URL(ORIGIN), pace: PACE_MS, userAgent: userAgent(env.LIETUVA_MCP_OPERATOR) }
+  return {
+    origin: new URL(ORIGIN),
+    pace: PACE_MS,
+    userAgent: userAgent(env.LIETUVA_MCP_OPERATOR),
+    clock: () => new Date(),
+  }
 }
 
 function userAgent(operator: string | undefined): string {

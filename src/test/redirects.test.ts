@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { PACE_MS } from '#site/pacer'
 import { FakeSite } from '#test/fake-site'
+import { labelsIn } from '#test/markdown'
 import { closeWorlds, quick, world } from '#test/world'
 
 afterEach(closeWorlds)
@@ -15,7 +16,7 @@ test('a redirect on the origin is followed, in its own turn', async () => {
   const started = performance.now()
   const answer = await client.call(TOOL, { make: 'TOYOTA', model: 'RAV4' })
   assert.equal(answer.isError, false, answer.text)
-  assert.equal(answer.json.count, 9160)
+  assert.equal(labelsIn(answer.text, null).get('Count'), '9160')
   assert.equal(api.seen.length, 2)
   assert.ok(performance.now() - started >= PACE_MS - 5, 'the redirect was not paced')
 })

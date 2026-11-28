@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import { assertNotJson, labelsIn, sourceIn } from '#test/markdown'
 import { closeWorlds, quick } from '#test/world'
 
 afterEach(closeWorlds)
@@ -42,7 +43,7 @@ test('no answer carries a row-level identifier, even when the API sends one with
     api.alongside = IDENTIFIERS
     const answer = await client.call(tool, args)
     assert.equal(answer.isError, false, `${tool} ${JSON.stringify(args)}: ${answer.text}`)
-    assert.equal(typeof answer.json.count, 'number')
+    assert.match(labelsIn(answer.text, null).get('Count') ?? '', /^\d+$/, answer.text)
     assert.doesNotMatch(answer.text, ROW_LEVEL, `${tool} ${JSON.stringify(args)}`)
   }
 })
@@ -66,8 +67,17 @@ test('every answer names its dataset and licence', async () => {
     const answer = await client.call(tool, args)
     assert.equal(answer.isError, false, answer.text)
     assert.match(
-      String(answer.json.source),
-      /AB „Regitra“.*data\.gov\.lt\/datasets\/\d+.*CC BY 4\.0/,
+      sourceIn(answer.text),
+      /^_Source: AB „Regitra“.*data\.gov\.lt\/datasets\/\d+\), CC BY 4\.0, read \d{4}-\d{2}-\d{2}\._$/,
     )
+  }
+})
+
+test('no answer is JSON: each is Markdown, a heading first', async () => {
+  for (const [tool, args] of CALLS) {
+    const { client } = await quick()
+    const answer = await client.call(tool, args)
+    assertNotJson(answer.text)
+    assert.match(answer.text, /^## /, answer.text)
   }
 })

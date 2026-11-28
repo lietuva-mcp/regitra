@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 import { ANSWER_LIMIT } from '#site/reader'
+import { labelsIn } from '#test/markdown'
 import { closeWorlds, quick } from '#test/world'
 
 afterEach(closeWorlds)
@@ -48,7 +49,7 @@ test('a server fault is asked once more, in its turn, and answered when it passe
     api.fault = fault
     const answer = await client.call(TOOL, RAV4)
     assert.equal(answer.isError, false, `${fault}: ${answer.text}`)
-    assert.equal(answer.json.count, 24590)
+    assert.equal(labelsIn(answer.text, null).get('Count'), '24590')
     assert.equal(api.seen.length, 2, `${fault} was not asked again once`)
   }
 })
