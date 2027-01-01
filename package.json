@@ -1,6 +1,7 @@
 {
   "name": "@lietuva-mcp/regitra",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.lietuva-mcp/regitra",
   "description": "Statistics on Lithuania's registered vehicles and vehicle transactions for Claude and any MCP client: counts by make and model, and transaction documents by type, date, country, currency, payment method and amount, from Regitra's open data. Aggregates only. Zero dependencies.",
   "type": "module",
   "imports": {
@@ -36,7 +37,7 @@
     "type": "git",
     "url": "git+https://github.com/lietuva-mcp/regitra.git"
   },
-  "homepage": "https://github.com/lietuva-mcp/regitra",
+  "homepage": "https://lietuva.dev/mcp/regitra",
   "bugs": {
     "url": "https://github.com/lietuva-mcp/regitra/issues"
   },
@@ -48,7 +49,10 @@
     "open-data",
     "mcp",
     "model-context-protocol",
-    "claude"
+    "claude",
+    "mcp-server",
+    "lietuva",
+    "ai-agents"
   ],
   "lietuva": {
     "domain": "regitra.lt",
