@@ -10,6 +10,8 @@ It answers counts only, which the API computes itself: never a vehicle, a docume
 
 Zero dependencies: Node's own `fetch`, and nothing else.
 
+**Lietuviškai:** „Regitros“ atviri duomenys: kiek registruota transporto priemonių pagal markę ir modelį, kiek išduota jų sandorių dokumentų pagal rūšį, dieną, šalį, mokėjimo būdą ir sumą. Tik skaičiai, niekada ne konkretus automobilis ar žmogus. Kaip įsidiegti: [lietuva.dev/lt/mcp/regitra](https://lietuva.dev/lt/mcp/regitra).
+
 ---
 
 ## What it can do
